@@ -7,6 +7,7 @@ namespace Lab6
         #region  place for your methods (4+)
 
 
+
         #endregion
         
         public string Task1(string text)
