@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Lab6
@@ -9,15 +10,44 @@ namespace Lab6
         public static void Main()
         {
 
-            string text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
+            string text = "";
             string textSmall = "123456";
 
-            string[] textArr = Regex.Split(text, @" ");
+            char[] separators = new char[] { ' ', '.', '!', '?', ',', ':', '\"', ';', '–', '(', ')', '[', ']', '{', '}', '/', '\\' };
 
-            Print(textArr);
+            string[] words = text.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            for (int i = 0; i < words.Length; i++)
+            {
+                if (Char.IsLetter(words[i][0]))
+                    words[i] = Reverse(words[i]);
+            }
+
+            StringBuilder sb = new StringBuilder();
+
+            for (int i = 0, textI = 0; textI < text.Length;)
+            {
+                if (separators.Contains(text[textI])) {
+                    sb.Append(text[textI]);
+                    textI++;
+                }
+                else
+                {
+                    sb.Append(words[i]);
+                    textI += words[i].Length;
+                    i++;
+                }
+
+            }
+
+            string anotherText = "a b c d biasddsadaslhfjsdae f g!!!";
+
+            Console.WriteLine(AddSpaces(anotherText, 30));
+            Console.WriteLine(anotherText.Length);
+            Console.WriteLine(AddSpaces(anotherText, 30).Length);
+            Print(words);
             Console.WriteLine();
-            Console.WriteLine(Reverse(textSmall, 0, textSmall.Length-2));
-
+            Console.WriteLine(sb);
         }
 
         private static void Print(string[] text)
@@ -43,14 +73,58 @@ namespace Lab6
                 charArr[i] = text[i];
             }
 
-            for (int i = start; i < (end - start)  / 2; i++)
+            for (int i = start; i <= (end-start) / 2 + start; i++)
             {
-                (charArr[i], charArr[n-1-i]) = (charArr[n - 1 - i], charArr[i]);
+                (charArr[i], charArr[end - i]) = (charArr[end - i], charArr[i]);
             }
 
             string textOut = new string(charArr);
 
             return textOut;
+        }
+
+        public static string Reverse(string text)
+        {
+            int n = text.Length;
+
+            char[] charArr = new char[n];
+
+            for (int i = 0; i < n; i++)
+            {
+                charArr[i] = text[i];
+            }
+
+            for (int i = 0; i < n / 2; i++)
+            {
+                (charArr[i], charArr[n - 1 - i]) = (charArr[n - 1 - i], charArr[i]);
+            }
+
+            string textOut = new string(charArr);
+
+            return textOut;
+        }
+
+        public static string AddSpaces(string input, int lineSize)
+        {
+            if (lineSize < input.Length) return input;
+
+            
+            string[] words = input.Split();
+            int spaces = lineSize - input.Length;
+
+            int index = 0;
+            while (spaces > 0)
+            {
+                words[index] = words[index] + " ";
+                spaces--;
+                index++;
+                if (index >= words.Length)
+                {
+                    index = 0;
+                }
+            }
+
+            return string.Join(" ", words);
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text;
 
 namespace Lab6
 {
@@ -19,7 +20,27 @@ namespace Lab6
                 charArr[i] = text[i];
             }
 
-            for (int i = start; i < end / 2 + end % 2; i++)
+            for (int i = start; i <= (end - start) / 2 + start; i++)
+            {
+                (charArr[i], charArr[end - i]) = (charArr[end - i], charArr[i]);
+            }
+
+            string textOut = new string(charArr);
+
+            return textOut;
+        }
+        public static string Reverse(string text)
+        {
+            int n = text.Length;
+
+            char[] charArr = new char[n];
+
+            for (int i = 0; i < n; i++)
+            {
+                charArr[i] = text[i];
+            }
+
+            for (int i = 0; i < n / 2; i++)
             {
                 (charArr[i], charArr[n - 1 - i]) = (charArr[n - 1 - i], charArr[i]);
             }
@@ -28,17 +49,68 @@ namespace Lab6
 
             return textOut;
         }
+        public static string AddSpaces(string input, int lineSize)
+        {
+            if (lineSize < input.Length) return input;
+
+
+            string[] words = input.Split();
+            int spaces = lineSize - input.Length;
+
+            int index = 0;
+            while (spaces > 0)
+            {
+                words[index] = words[index] + " ";
+                spaces--;
+                index++;
+                if (index >= words.Length)
+                {
+                    index = 0;
+                }
+            }
+
+            return string.Join(" ", words);
+        }
+
 
         #endregion
 
         public string Task1(string text)
         {
             string answer = null;
-            
+
             // code here
 
+            char[] separators = new char[] { ' ', '.', '!', '?', ',', ':', '\"', ';', '–', '(', ')', '[', ']', '{', '}', '/', '\\' };
 
-            
+            string[] words = text.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            for (int i = 0; i < words.Length; i++)
+            {
+                if (Char.IsLetter(words[i][0]))
+                    words[i] = Reverse(words[i]);
+            }
+
+            StringBuilder sb = new StringBuilder();
+
+            for (int i = 0, textI = 0; textI < text.Length;)
+            {
+                if (separators.Contains(text[textI]))
+                {
+                    sb.Append(text[textI]);
+                    textI++;
+                }
+                else
+                {
+                    sb.Append(words[i]);
+                    textI += words[i].Length;
+                    i++;
+                }
+
+            }
+
+            answer = sb.ToString();
+
             // end
 
             return answer;
