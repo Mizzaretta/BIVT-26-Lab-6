@@ -52,9 +52,10 @@ namespace Lab6
         public static string AddSpaces(string input, int lineSize)
         {
             if (lineSize < input.Length) return input;
-
-
             string[] words = input.Split();
+
+            if (words.Length < 2) return input;
+
             int spaces = lineSize - input.Length;
 
             int index = 0;
@@ -118,10 +119,10 @@ namespace Lab6
         public string[] Task2(string text, int lineSize)
         {
             string[] answer = null;
-            
+
             // code here
 
-            
+   
             // end
 
             return answer;

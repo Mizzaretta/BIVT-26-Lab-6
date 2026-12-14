@@ -10,44 +10,53 @@ namespace Lab6
         public static void Main()
         {
 
-            string text = "";
+            string text = "1 июля 2015 года Греция объявила о дефолте по государственному долгу, став первой развитой страной в истории, " +
+            $"которая не смогла выплатить свои долговые обязательства в полном объеме. Сумма дефолта составила порядка {1.6} миллиарда евро или {1.9} миллиарда долларов. " +
+            "Этому предшествовали долгие переговоры с международными кредиторами, такими как Международный валютный фонд (МВФ), " +
+            "Европейский центральный банк (ЕЦБ) и Европейская комиссия (ЕК), о программах финансовой помощи и реструктуризации долга. " +
+            "Основными причинами дефолта стали недостаточная эффективность реформ, направленных на улучшение финансовой стабильности страны, " +
+            "а также политическая нестабильность, что вызвало потерю доверия со стороны международных инвесторов и кредиторов. " +
+            "Последствия дефолта оказались глубокими и долгосрочными: сокращение кредитного рейтинга страны, " +
+            "увеличение затрат на заемный капитал, рост стоимости заимствований и утрата доверия со стороны международных инвесторов.";
             string textSmall = "123456";
 
             char[] separators = new char[] { ' ', '.', '!', '?', ',', ':', '\"', ';', '–', '(', ')', '[', ']', '{', '}', '/', '\\' };
+            int lineSize = 50;
 
-            string[] words = text.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            string[] words = text.Split();
+            StringBuilder sb = new StringBuilder();
+
+            int count = 0;
 
             for (int i = 0; i < words.Length; i++)
             {
-                if (Char.IsLetter(words[i][0]))
-                    words[i] = Reverse(words[i]);
-            }
+                count += words[i].Length;
 
-            StringBuilder sb = new StringBuilder();
-
-            for (int i = 0, textI = 0; textI < text.Length;)
-            {
-                if (separators.Contains(text[textI])) {
-                    sb.Append(text[textI]);
-                    textI++;
-                }
-                else
+                if (count > lineSize)
                 {
-                    sb.Append(words[i]);
-                    textI += words[i].Length;
-                    i++;
-                }
-
+                    sb.AppendLine();
+                    count = 0;
+                    i--;
+                } else
+                    sb.Append(words[i] + " ");
             }
 
-            string anotherText = "a b c d biasddsadaslhfjsdae f g!!!";
+            string[] answer = sb.ToString().Split('\n');
 
-            Console.WriteLine(AddSpaces(anotherText, 30));
-            Console.WriteLine(anotherText.Length);
-            Console.WriteLine(AddSpaces(anotherText, 30).Length);
-            Print(words);
-            Console.WriteLine();
+            for (int i = 0; i < answer.Length; i++)
+            {
+                answer[i] = answer[i].Trim(' ');
+                answer[i] = AddSpaces(answer[i], lineSize);
+            }
+
+            //Print(words);
             Console.WriteLine(sb);
+            Console.WriteLine();
+            foreach(string line in answer)
+                Console.WriteLine(line);
+
+            
         }
 
         private static void Print(string[] text)
@@ -107,9 +116,10 @@ namespace Lab6
         public static string AddSpaces(string input, int lineSize)
         {
             if (lineSize < input.Length) return input;
-
-            
             string[] words = input.Split();
+
+            if (words.Length < 2) return input;
+
             int spaces = lineSize - input.Length;
 
             int index = 0;
