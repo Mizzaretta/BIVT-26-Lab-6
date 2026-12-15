@@ -64,7 +64,7 @@ namespace Lab6
                 words[index] = words[index] + " ";
                 spaces--;
                 index++;
-                if (index >= words.Length)
+                if (index >= words.Length - 1)
                 {
                     index = 0;
                 }
@@ -122,7 +122,42 @@ namespace Lab6
 
             // code here
 
-   
+            char[] separators = new char[] { ' ', '.', '!', '?', ',', ':', '\"', ';', '–', '(', ')', '[', ']', '{', '}', '/', '\\' };
+
+            string[] words = text.Split();
+            StringBuilder sb = new StringBuilder();
+
+            int count = 0;
+
+            for (int i = 0; i < words.Length; i++)
+            {
+                count += words[i].Length + 1;
+                if (count - 1 > lineSize)
+                {
+                    sb.AppendLine();
+
+                    if (words[i].Length > lineSize)
+                        sb.Append(words[i] + " ");
+                    else
+                    {
+                        count = 0;
+                        i--;
+                    }
+                }
+                else
+                    sb.Append(words[i] + " ");
+            }
+
+            answer = sb.ToString().Split('\n');
+            for (int i = 0; i < answer.Length; i++)
+            {
+                answer[i] = answer[i].Trim();
+            }
+            for (int i = 0; i < answer.Length - 1; i++)
+            {
+                answer[i] = AddSpaces(answer[i], lineSize);
+            }
+
             // end
 
             return answer;

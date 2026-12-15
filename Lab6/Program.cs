@@ -31,13 +31,18 @@ namespace Lab6
 
             for (int i = 0; i < words.Length; i++)
             {
-                count += words[i].Length;
-
-                if (count > lineSize)
+                    count += words[i].Length + 1;
+                if (count - 1 > lineSize)
                 {
                     sb.AppendLine();
-                    count = 0;
-                    i--;
+
+                    if (words[i].Length > lineSize)
+                        sb.Append(words[i] + " ");
+                    else
+                    {
+                        count = 0;
+                        i--;
+                    }
                 } else
                     sb.Append(words[i] + " ");
             }
@@ -46,7 +51,7 @@ namespace Lab6
 
             for (int i = 0; i < answer.Length; i++)
             {
-                answer[i] = answer[i].Trim(' ');
+                answer[i] = answer[i].Trim();
                 answer[i] = AddSpaces(answer[i], lineSize);
             }
 
@@ -128,7 +133,7 @@ namespace Lab6
                 words[index] = words[index] + " ";
                 spaces--;
                 index++;
-                if (index >= words.Length)
+                if (index >= words.Length - 1)
                 {
                     index = 0;
                 }
