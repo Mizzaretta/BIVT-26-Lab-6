@@ -10,58 +10,54 @@ namespace Lab6
         public static void Main()
         {
 
-            string text = "1 июля 2015 года Греция объявила о дефолте по государственному долгу, став первой развитой страной в истории, " +
-            $"которая не смогла выплатить свои долговые обязательства в полном объеме. Сумма дефолта составила порядка {1.6} миллиарда евро или {1.9} миллиарда долларов. " +
-            "Этому предшествовали долгие переговоры с международными кредиторами, такими как Международный валютный фонд (МВФ), " +
-            "Европейский центральный банк (ЕЦБ) и Европейская комиссия (ЕК), о программах финансовой помощи и реструктуризации долга. " +
-            "Основными причинами дефолта стали недостаточная эффективность реформ, направленных на улучшение финансовой стабильности страны, " +
-            "а также политическая нестабильность, что вызвало потерю доверия со стороны международных инвесторов и кредиторов. " +
-            "Последствия дефолта оказались глубокими и долгосрочными: сокращение кредитного рейтинга страны, " +
-            "увеличение затрат на заемный капитал, рост стоимости заимствований и утрата доверия со стороны международных инвесторов.";
+            string text = "Двигатель самолета – это сложная инженерная конструкция, обеспечивающая подъем, управление и движение в воздухе! " +
+            "Он состоит из множества компонентов, каждый из которых играет важную роль в общей работе механизма. " +
+            "Внутреннее устройство двигателя включает в себя компрессор, камеру сгорания, турбину и системы управления и охлаждения. " +
+            "Принцип работы основан на воздушно-топливной смеси, которая подвергается сжатию, воспламенению и расширению, обеспечивая движение воздушного судна.";
             string textSmall = "123456";
 
-            char[] separators = new char[] { ' ', '.', '!', '?', ',', ':', '\"', ';', '–', '(', ')', '[', ']', '{', '}', '/', '\\' };
-            int lineSize = 50;
+            int maxVowels = 1;
 
+            char[] Syllabes = { 'А', 'Е', 'Ё', 'И', 'О', 'У', 'Ы', 'Э', 'Ю', 'Я', 'A', 'E', 'Y', 'U', 'O', 'I' };
 
-            string[] words = text.Split();
-            StringBuilder sb = new StringBuilder();
-
-            int count = 0;
+            string[] words = GetWords(text);
 
             for (int i = 0; i < words.Length; i++)
             {
-                    count += words[i].Length + 1;
-                if (count - 1 > lineSize)
+                int count = 0;
+                for (int j = 0; j < words[i].Length; j++)
                 {
-                    sb.AppendLine();
-
-                    if (words[i].Length > lineSize)
-                        sb.Append(words[i] + " ");
-                    else
+                    if (Syllabes.Contains(Char.ToUpper(words[i][j])))
                     {
-                        count = 0;
-                        i--;
+                        count++;
                     }
-                } else
-                    sb.Append(words[i] + " ");
+                }
+                maxVowels = Math.Max(maxVowels, count);
             }
-
-            string[] answer = sb.ToString().Split('\n');
-
-            for (int i = 0; i < answer.Length; i++)
-            {
-                answer[i] = answer[i].Trim();
-                answer[i] = AddSpaces(answer[i], lineSize);
-            }
-
-            //Print(words);
-            Console.WriteLine(sb);
             Console.WriteLine();
-            foreach(string line in answer)
-                Console.WriteLine(line);
+            Console.WriteLine(maxVowels);
+            int[,] answer = new int[maxVowels, 2];
+            for (int i = 0; i < answer.GetLength(0); i++)
+                answer[i, 0] = i + 1;
 
-            
+            for (int i = 0; i < words.Length; i++)
+            {
+                int count = 0;
+                for (int j = 0; j < words[i].Length; j++)
+                {
+                    if (Syllabes.Contains(Char.ToUpper(words[i][j])))
+                    {
+                        count++;
+                    }
+                }
+                if (count == 0)
+                    count = 1;
+                answer[count - 1, 1]++;
+            }
+
+            Print(answer);
+            Print(GetWords(text));
+
         }
 
         private static void Print(string[] text)
@@ -72,6 +68,19 @@ namespace Lab6
         private static void Print(char[] charArr)
         {
             Console.Write(string.Join("|", charArr));
+        }
+
+        private static void Print(int[,] matrix)
+        {
+            for (int i = 0; i < matrix.GetLength(0); i++)
+            { 
+                for (int j = 0; j < matrix.GetLength(1); j++)
+                {
+                    Console.Write($"{matrix[i,j], 4}");
+                }
+                Console.WriteLine();
+            }
+            Console.WriteLine();
         }
 
         public static string Reverse(string text, int start, int end)
@@ -140,6 +149,22 @@ namespace Lab6
             }
 
             return string.Join(" ", words);
+        }
+
+        public static string[] GetWords(string text)
+        {
+            char[] separators = new char[] { ' ', '.', '!', '?', ',', ':', '\"', ';', '–', '(', ')', '[', ']', '{', '}', '/', '\\' };
+
+            string[] badWords = text.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            StringBuilder goodWords = new StringBuilder();
+
+            for (int i = 0; i < badWords.Length; i++)
+            {
+                if (Char.IsLetter(badWords[i][0]))
+                    goodWords.Append(badWords[i]+" ");
+            }
+
+            return goodWords.ToString().Trim().Split();
         }
     }
 }

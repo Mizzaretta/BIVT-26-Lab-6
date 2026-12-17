@@ -72,6 +72,21 @@ namespace Lab6
 
             return string.Join(" ", words);
         }
+        public static string[] GetWords(string text)
+        {
+            char[] separators = new char[] { ' ', '.', '!', '?', ',', ':', '\"', ';', '–', '(', ')', '[', ']', '{', '}', '/', '\\' };
+
+            string[] badWords = text.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            StringBuilder goodWords = new StringBuilder();
+
+            for (int i = 0; i < badWords.Length; i++)
+            {
+                if (Char.IsLetter(badWords[i][0]))
+                    goodWords.Append(badWords[i] + " ");
+            }
+
+            return goodWords.ToString().Trim().Split();
+        }
 
 
         #endregion
@@ -170,6 +185,7 @@ namespace Lab6
             // code here
 
 
+
             // end
 
             return answer;
@@ -177,10 +193,48 @@ namespace Lab6
         public int[,] Task4(string text)
         {
             int[,] answer = null;
-            
+
             // code here
 
-            
+            int maxSyllabes = 1;
+
+            char[] Syllabes = { 'А', 'Е', 'Ё', 'И', 'О', 'У', 'Ы', 'Э', 'Ю', 'Я', 'A', 'E', 'Y', 'U', 'O', 'I' };
+
+            string[] words = GetWords(text);
+
+            for (int i = 0; i < words.Length; i++)
+            {
+                int count = 0;
+                for (int j = 0; j < words[i].Length; j++)
+                {
+                    if (Syllabes.Contains(Char.ToUpper(words[i][j])))
+                    {
+                        count++;
+                    }
+                }
+                maxSyllabes = Math.Max(maxSyllabes, count);
+            }
+
+            answer = new int[maxSyllabes, 2];
+
+            for (int i = 0; i < answer.GetLength(0); i++)
+                answer[i, 0] = i + 1;
+
+            for (int i = 0; i < words.Length; i++)
+            {
+                int count = 0;
+                for (int j = 0; j < words[i].Length; j++)
+                {
+                    if (Syllabes.Contains(Char.ToUpper(words[i][j])))
+                    {
+                        count++;
+                    }
+                }
+                if (count == 0)
+                    count = 1;
+                answer[count - 1, 1]++;
+            }
+
             // end
 
             return answer;
