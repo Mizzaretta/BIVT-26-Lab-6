@@ -309,7 +309,7 @@ namespace Lab6
                 for (int j = 0; j < symbols[i].Length - 1; j++)
                 {
                     stringBuilder.Append(symbols[i][j]);
-                    if (ends.Contains(symbols[i][j]) && symbols[i][j+1] == ' ' && symbols[i].Length - j > 1)
+                    if (ends.Contains(symbols[i][j]) && symbols[i][j+1] == ' ')
                     {
                         stringBuilder.Append(Environment.NewLine);
                         j++;
