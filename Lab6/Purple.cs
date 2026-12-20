@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Reflection;
 using System.Text;
 
 namespace Lab6
@@ -7,6 +8,7 @@ namespace Lab6
     {
         #region  place for your methods (4+)
 
+        public static char[] nonseparators = { '\'', '-' };
         public static string Reverse(string text, int start, int end)
         {
             int n = text.Length;
@@ -23,26 +25,6 @@ namespace Lab6
             for (int i = start; i <= (end - start) / 2 + start; i++)
             {
                 (charArr[i], charArr[end - i]) = (charArr[end - i], charArr[i]);
-            }
-
-            string textOut = new string(charArr);
-
-            return textOut;
-        }
-        public static string Reverse(string text)
-        {
-            int n = text.Length;
-
-            char[] charArr = new char[n];
-
-            for (int i = 0; i < n; i++)
-            {
-                charArr[i] = text[i];
-            }
-
-            for (int i = 0; i < n / 2; i++)
-            {
-                (charArr[i], charArr[n - 1 - i]) = (charArr[n - 1 - i], charArr[i]);
             }
 
             string textOut = new string(charArr);
@@ -74,19 +56,79 @@ namespace Lab6
         }
         public static string[] GetWords(string text)
         {
-            char[] separators = new char[] { ' ', '.', '!', '?', ',', ':', '\"', ';', '–', '(', ')', '[', ']', '{', '}', '/', '\\' };
+            string[] result = GetAllElements(text)
+                .Where(x => x.All(y => char.IsLetter(y) || y == '\'' || y == '-'))
+                .ToArray();
 
-            string[] badWords = text.Split(separators, StringSplitOptions.RemoveEmptyEntries);
-            StringBuilder goodWords = new StringBuilder();
+            return result;
+        }
 
-            for (int i = 0; i < badWords.Length; i++)
+        public static string[] GetAllElements(string text)
+        {
+            string[] words = text.Split();
+
+            char[] separators = new char[] { '.', '!', '?', ',', ':', '\"', ';', '–', '(', ')', '[', ']', '{', '}', '/', '\\' };
+
+            string[] result = words.Select(x => x.Trim(separators))
+                .Where(x => !string.IsNullOrEmpty(x))
+                .ToArray();
+
+            return result;
+        }
+
+        public static char[] GetUnmatchedCodes(string text, int n)
+        {
+            if (n > 126 - 31) return null;
+
+            char[] uniqueChars = new char[96];
+            char[] output = new char[n];
+
+            for (int i = 32; i < 127; i++)
             {
-                if (Char.IsLetter(badWords[i][0]))
-                    goodWords.Append(badWords[i] + " ");
+                uniqueChars[i - 32] = Convert.ToChar(i);
             }
 
-            return goodWords.ToString().Trim().Split();
+            uniqueChars = uniqueChars
+                .Concat(text.ToCharArray())
+                .GroupBy(x => x)
+                .Where(x => x.Count() == 1 && x.Key <= 126)
+                .Select(x => x.Key)
+                .ToArray();
+
+            if (uniqueChars.Length < n) return null;
+
+            Array.Copy(uniqueChars, output, n);
+
+            return output;
         }
+
+        public static string[] GetMostCommonPairs(string text, int n)
+        {
+            string[] result = null;
+            string words = string.Join(" ", GetAllElements(text));
+            StringBuilder sb = new StringBuilder();
+
+            for (int i = 0; i < words.Length - 1; i++)
+            {
+                if (!nonseparators.Contains(words[i + 1]) && words[i + 1] != ' ')
+                    sb.Append(words[i]).Append(words[i + 1]).Append(' ');
+                else
+                    i++;
+            }
+
+            result = sb.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            result = result
+                .Where(x => x.All(y => char.IsLetter(y)))
+                .GroupBy(x => x)
+                .OrderByDescending(x => x.Count())
+                .Take(n)
+                .Select(x => x.Key)
+                .ToArray();
+
+            return result;
+        }
+
 
 
         #endregion
@@ -99,12 +141,12 @@ namespace Lab6
 
             char[] separators = new char[] { ' ', '.', '!', '?', ',', ':', '\"', ';', '–', '(', ')', '[', ']', '{', '}', '/', '\\' };
 
-            string[] words = text.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            string[] words = GetAllElements(text);
 
             for (int i = 0; i < words.Length; i++)
             {
                 if (Char.IsLetter(words[i][0]))
-                    words[i] = Reverse(words[i]);
+                    words[i] = Reverse(words[i] , 0, words[i].Length - 1);
             }
 
             StringBuilder sb = new StringBuilder();
@@ -136,8 +178,6 @@ namespace Lab6
             string[] answer = null;
 
             // code here
-
-            char[] separators = new char[] { ' ', '.', '!', '?', ',', ':', '\"', ';', '–', '(', ')', '[', ']', '{', '}', '/', '\\' };
 
             string[] words = text.Split();
             StringBuilder sb = new StringBuilder();
@@ -184,7 +224,20 @@ namespace Lab6
 
             // code here
 
+            answer = text;
 
+            char[] codes = GetUnmatchedCodes(text, n);
+            string[] pairs = GetMostCommonPairs(text, n);
+            table = new (string, char)[codes.Length];
+
+            for (int i  = 0; i < codes.Length; i++)
+            {
+                table[i].Item1 = pairs[i];
+                table[i].Item2 = codes[i];
+            }
+
+            for (int i = 0; i < codes.Length; i++)
+                answer = answer.Replace(pairs[i], codes[i].ToString());
 
             // end
 
@@ -244,12 +297,38 @@ namespace Lab6
         {
             int answer = 0;
             texts = null;
-            
+
             // code here
 
-            
+            char[] ends = { '.', '!', '?' };
+            texts = new string[symbols.Length];
+
+            for (int i = 0; i < symbols.Length; i++)
+            {
+                StringBuilder stringBuilder = new StringBuilder();
+                for (int j = 0; j < symbols[i].Length; j++)
+                {
+                    stringBuilder.Append(symbols[i][j]);
+                    if (ends.Contains(symbols[i][j]) && symbols[i].Length - j > 1)
+                    {
+                        stringBuilder.Append(Environment.NewLine);
+                        j++;
+                    }
+                }
+                texts[i] = stringBuilder.ToString();
+            }
+
+            answer = answer - words.Sum(x => x.Length);
+
+            for (int i = 0; i < words.Length; i++) 
+                words[i] = words[i]
+                    .Union(GetWords(texts[i].ToLower()))
+                    .ToArray();
+
+            answer = answer + words.Sum(x => x.Length);
+
             // end
-            
+
             return answer;
         }
     }
